@@ -132,3 +132,6 @@ dialog::backdrop { background: #22264180; }
   .preview-grid img { height: 22vh; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+.star-link { color: #625cda; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.star-link:hover { text-decoration: underline; }
