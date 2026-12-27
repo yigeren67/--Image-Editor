@@ -6,6 +6,10 @@
   let items = [];
   let busy = false;
   let nextId = 1;
+  const MAX_ITEMS = 50;
+  const MAX_TOTAL_BYTES = 200 * 1024 * 1024;
+  // iOS Safari caps canvas area near 16.7M pixels; stay below it there.
+  const MAX_PIXELS = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 16000000 : 64000000;
 
   function icon(name) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -49,13 +53,14 @@
     el.clear.disabled = busy || !items.length;
     el.process.disabled = busy || !items.length;
     el['download-all'].disabled = busy || !items.some(i => i.result);
+    updateQuality();
     const list = el['file-list']; list.replaceChildren();
     for (const item of items) {
       const row = node('div', 'file-row');
       const img = node('img', 'thumb'); img.src = item.result ? item.result.url : item.url; img.alt = '';
       const info = node('div');
       const name = node('div', 'file-name', item.file.name); name.title = item.file.name;
-      info.append(name, node('div', 'file-meta', `${item.width} × ${item.height} · ${core.formatBytes(item.file.size)}`));
+      info.append(name, node('div', 'file-meta', `${item.width} × ${item.height} · ${core.formatBytes(item.file.size)}${item.animated ? ' · 动图，处理后只保留第一帧' : ''}`));
       if (item.result) {
         const r = item.result;
         const change = item.file.size ? Math.round((1 - r.blob.size / item.file.size) * 100) : 0;
@@ -90,13 +95,16 @@
     setBusy(true);
     const errors = []; let added = 0;
     for (const file of files) {
+      if (items.length >= MAX_ITEMS) { errors.push(`队列最多 ${MAX_ITEMS} 张，${file.name} 未添加`); continue; }
+      if (items.reduce((sum, i) => sum + i.file.size, 0) + file.size > MAX_TOTAL_BYTES) { errors.push(`${file.name} 超过队列总大小上限 200 MB`); continue; }
       const type = core.imageType(file);
       if (!type) { errors.push(`${file.name} 格式不支持`); continue; }
       if (file.size > 50 * 1024 * 1024) { errors.push(`${file.name} 超过 50 MB`); continue; }
       const url = URL.createObjectURL(file);
       try {
         const image = await loadImage(url);
-        items.push({ id: nextId++, file, type, url, width: image.naturalWidth, height: image.naturalHeight, result: null, error: '' });
+        const head = new Uint8Array(await file.slice(0, 1024 * 1024).arrayBuffer());
+        items.push({ id: nextId++, file, type, url, width: image.naturalWidth, height: image.naturalHeight, animated: core.isAnimated(head), result: null, error: '' });
         added++;
       } catch (e) { URL.revokeObjectURL(url); errors.push(`${file.name} 无法读取`); }
     }
@@ -109,7 +117,7 @@
       width: el.width.value, height: el.height.value, ratio: el.ratio.checked };
   }
   async function transform(item, options) {
-    const size = core.targetSize(item.width, item.height, options.width, options.height, options.ratio);
+    const size = core.targetSize(item.width, item.height, options.width, options.height, options.ratio, MAX_PIXELS);
     const type = options.format === 'original' ? item.type : options.format;
     const image = await loadImage(item.url);
     const canvas = document.createElement('canvas'); canvas.width = size.width; canvas.height = size.height;
@@ -171,7 +179,8 @@
   }
   function updateQuality() {
     el['quality-value'].textContent = `${el.quality.value}%`;
-    el.quality.disabled = el.format.value === 'image/png';
+    el.quality.disabled = el.format.value === 'image/png' ||
+      (el.format.value === 'original' && items.length > 0 && items.every(i => i.type === 'image/png'));
   }
 
   el.choose.addEventListener('click', () => el['file-input'].click());
