@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef0ff"/><stop offset="1" stop-color="#f7f8fc"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9c6ff"/><stop offset="1" stop-color="#e7ddff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <text x="80" y="150" font-size="30" font-weight="700" fill="#625cda" letter-spacing="4">PIXELPRESS</text>
+  <text x="80" y="235" font-size="76" font-weight="800" fill="#1c1e33">像素轻工坊</text>
+  <text x="80" y="300" font-size="34" fill="#4a4e6d">照片太大发不出去？拖进来压一下。</text>
+  <text x="80" y="355" font-size="28" fill="#4a4e6d">批量压缩 · 格式转换 · 改尺寸</text>
+  <rect x="80" y="400" width="330" height="58" rx="29" fill="#625cda"/>
+  <text x="245" y="438" font-size="26" font-weight="700" fill="#ffffff" text-anchor="middle">本地处理 · 无需上传</text>
+  <g>
+    <rect x="620" y="90" width="500" height="450" rx="24" fill="#ffffff" stroke="#e2e4f5" stroke-width="2"/>
+    <rect x="650" y="125" width="440" height="240" rx="16" fill="url(#sky)"/>
+    <circle cx="985" cy="185" r="34" fill="#fff2ad"/>
+    <path d="M650 330 L790 215 L885 300 L960 240 L1090 340 L1090 365 L650 365 Z" fill="#8179e2"/>
+    <path d="M650 350 L770 285 L880 340 L980 295 L1090 350 L1090 365 L650 365 Z" fill="#5751c3"/>
+    <rect x="650" y="395" width="200" height="52" rx="12" fill="#f1f2fb"/>
+    <text x="750" y="430" font-size="26" fill="#8a8eb0" text-anchor="middle" text-decoration="line-through">5.2 MB</text>
+    <text x="870" y="432" font-size="34" font-weight="700" fill="#625cda" text-anchor="middle">→</text>
+    <rect x="890" y="395" width="200" height="52" rx="12" fill="#e9f9ee"/>
+    <text x="990" y="430" font-size="26" font-weight="700" fill="#1d9d55" text-anchor="middle">380 KB</text>
+    <text x="650" y="505" font-size="24" fill="#8a8eb0">JPG / PNG / WebP · 批量处理 · ZIP 打包下载</text>
+  </g>
+</svg>
