@@ -20,6 +20,10 @@
 
 ### 如何使用
 
+**在线使用（推荐）**：https://yigeren67.github.io/--Image-Editor/
+
+也可以下载到本地：
+
 1. 在仓库页面点击 Code → Download ZIP，下载并解压。
 2. 打开 pixelpress 文件夹中的 index.html。
 3. 选择图片，设置输出参数，点击「开始处理」。
