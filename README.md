@@ -20,7 +20,7 @@
 
 ### 如何使用
 
-**在线使用（推荐）**：https://yigeren67.github.io/--Image-Editor/
+**在线使用（推荐）**：https://yigeren67.github.io/pixelpress/
 
 也可以下载到本地：
 
