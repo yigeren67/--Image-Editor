@@ -15,6 +15,29 @@ test('fits within bounds while preserving aspect ratio', () => {
   assert.deepEqual(core.targetSize(4000, 3000, '800', '800', false), { width: 800, height: 800 });
 });
 
+test('never upscales when keeping aspect ratio', () => {
+  assert.deepEqual(core.targetSize(800, 600, '2000', '', true), { width: 800, height: 600 });
+  assert.deepEqual(core.targetSize(800, 600, '2000', '300', true), { width: 400, height: 300 });
+});
+
+test('honours a lower pixel limit for constrained devices', () => {
+  assert.throws(() => core.targetSize(6000, 4000, '', '', true, 16000000), /1600 万/);
+  assert.deepEqual(core.targetSize(6000, 4000, '4000', '', true, 16000000), { width: 4000, height: 2667 });
+});
+
+test('detects animated WebP and APNG headers', () => {
+  const enc = t => [...t].map(c => c.charCodeAt(0));
+  const webpAnim = new Uint8Array([...enc('RIFF'), 22, 0, 0, 0, ...enc('WEBP'), ...enc('ANIM'), 6, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const webpStill = new Uint8Array([...enc('RIFF'), 14, 0, 0, 0, ...enc('WEBP'), ...enc('VP8 '), 0, 0, 0, 0]);
+  const apng = new Uint8Array([0x89, ...enc('PNG'), 13, 10, 26, 10, 0, 0, 0, 8, ...enc('acTL'), 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const png = new Uint8Array([0x89, ...enc('PNG'), 13, 10, 26, 10, 0, 0, 0, 0, ...enc('IDAT')]);
+  assert.equal(core.isAnimated(webpAnim), true);
+  assert.equal(core.isAnimated(webpStill), false);
+  assert.equal(core.isAnimated(apng), true);
+  assert.equal(core.isAnimated(png), false);
+  assert.equal(core.isAnimated(new Uint8Array()), false);
+});
+
 test('rejects invalid and excessive output dimensions', () => {
   for (const w of ['0', '-1', '1.5', '16385', 'abc']) {
     assert.throws(() => core.targetSize(100, 100, w, '', true));

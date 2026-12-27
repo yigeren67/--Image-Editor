@@ -26,14 +26,14 @@
     return n;
   }
 
-  function targetSize(sourceWidth, sourceHeight, width, height, keepRatio) {
+  function targetSize(sourceWidth, sourceHeight, width, height, keepRatio, maxPixels) {
     if (!(sourceWidth > 0 && sourceHeight > 0)) throw new Error('无法读取图片尺寸。');
     const w = dimension(width);
     const h = dimension(height);
     let outWidth = sourceWidth;
     let outHeight = sourceHeight;
     if (keepRatio) {
-      const scale = Math.min(w ? w / sourceWidth : Infinity, h ? h / sourceHeight : Infinity);
+      const scale = Math.min(1, w ? w / sourceWidth : Infinity, h ? h / sourceHeight : Infinity);
       if (Number.isFinite(scale)) {
         outWidth = Math.max(1, Math.round(sourceWidth * scale));
         outHeight = Math.max(1, Math.round(sourceHeight * scale));
@@ -42,8 +42,9 @@
       outWidth = w || sourceWidth;
       outHeight = h || sourceHeight;
     }
-    if (outWidth > 16384 || outHeight > 16384 || outWidth * outHeight > 64000000) {
-      throw new Error('输出尺寸过大，请将图片宽高控制在 16384 像素以内，总像素不超过 6400 万。');
+    const pixelLimit = maxPixels > 0 ? maxPixels : 64000000;
+    if (outWidth > 16384 || outHeight > 16384 || outWidth * outHeight > pixelLimit) {
+      throw new Error(`输出尺寸过大，请将图片宽高控制在 16384 像素以内，总像素不超过 ${Math.round(pixelLimit / 10000)} 万（可填写较小的输出宽高）。`);
     }
     return { width: outWidth, height: outHeight };
   }
@@ -71,6 +72,33 @@
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  // Detect animated WebP (ANIM chunk / VP8X animation flag) and APNG (acTL chunk).
+  function isAnimated(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+    const tag = (o, t) => t.split('').every((c, i) => b[o + i] === c.charCodeAt(0));
+    if (b.length >= 21 && tag(0, 'RIFF') && tag(8, 'WEBP')) {
+      let o = 12;
+      while (o + 8 <= b.length) {
+        const size = b[o + 4] | (b[o + 5] << 8) | (b[o + 6] << 16) | (b[o + 7] << 24);
+        if (tag(o, 'ANIM')) return true;
+        if (tag(o, 'VP8X') && o + 9 <= b.length && (b[o + 8] & 0x02)) return true;
+        if (size < 0) break;
+        o += 8 + size + (size % 2);
+      }
+      return false;
+    }
+    if (b.length >= 8 && b[0] === 0x89 && tag(1, 'PNG')) {
+      let o = 8;
+      while (o + 8 <= b.length) {
+        const size = (b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3];
+        if (tag(o + 4, 'acTL')) return true;
+        if (tag(o + 4, 'IDAT') || size < 0) break;
+        o += 12 + size;
+      }
+    }
+    return false;
   }
 
   const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -125,5 +153,5 @@
     return new Blob([...local, ...central, end], { type: 'application/zip' });
   }
 
-  return { formats, imageType, targetSize, outputName, uniqueNames, formatBytes, crc32, makeZip };
+  return { formats, imageType, targetSize, outputName, uniqueNames, formatBytes, isAnimated, crc32, makeZip };
 });
