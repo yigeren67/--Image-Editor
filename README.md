@@ -2,6 +2,8 @@
   <img src="./docs/preview.svg" alt="像素轻工坊 PixelPress" width="100%">
 </p>
 
+<p align="center"><strong>简体中文</strong> · <a href="./README.en.md">English</a></p>
+
 # 像素轻工坊 · PixelPress
 
 **大照片，压小再发。**
